@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr.Myland Angler Resort - Fish Radar Dashboard</title>
+    <meta name="description" content="Dr.Myland Angler Resort - สภาพปลา และข้อมูลตกปลา Real-time">
+    <meta property="og:title" content="Dr.Myland Fish Radar - ข้อมูลปลาสดใหม่">
+    <meta property="og:image" content="https://img2.pic.in.th/pic/2c84fe21ff8a28340ed18dec5cc97466.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- Global Styles --- */
+        :root {
+            --primary-green: #1a4d2e;
+            --secondary-green: #4f772d;
+            --accent-gold: #d4a373;
+            --danger-red: #d32f2f;
+            --text-dark: #333;
+            --white: #ffffff;
+            --fb-blue: #1877f2;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit','Noto Sans Thai', sans-serif; scroll-behavior: smooth; }
+        
+        body {
+            background-image: url('bg.webp'); /* พื้นหลังเป็น .webp ตามโค้ดเดิม */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text-dark);
+            line-height: 1.6;
+            background-color: #f0f2f5;
+        }
+
+        /* --- Glass Effect Class --- */
+        .glass-panel {
+            background: var(--glass-bg) !important;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border-radius: 15px;
+        }
+        @supports not ((-webkit-backdrop-filter: blur(0)) or (backdrop-filter: blur(0))) {
+            .glass-panel { background: rgba(255,255,255,0.92) !important; }
+        }
+        @media (max-width: 768px) {
+            .glass-panel { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        }
+
+        /* --- Header --- */
+        header { 
+            background-color: rgba(255, 255, 255, 0.95); 
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08); 
+            position: sticky; top: 0; z-index: 1000; padding: 10px 0; 
+            backdrop-filter: blur(10px); 
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .logo img { height: 70px; width: auto; }
+        
+        .nav-menu { display: flex; align-items: center; }
+        .nav-menu a { text-decoration: none; color: var(--primary-green); font-weight: 500; margin-left: 20px; transition: color 0.3s; font-size: 0.95rem; }
+        .nav-menu .btn-contact { background-color: var(--primary-green); color: var(--white); padding: 8px 20px; border-radius: 50px; margin-left: 15px; animation: pulse 2.2s infinite; }
+
+        section { padding: 60px 0; margin: 20px 0; }
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .section-header h2 { font-size: 2.2rem; color: var(--primary-green); margin-bottom: 10px; text-shadow: 0 0 10px rgba(255,255,255,0.8); }
+        .divider { height: 4px; width: 80px; background-color: var(--accent-gold); margin: 15px auto; border-radius: 2px; }
+
+        /* --- Hero Section --- */
+        .hero { 
+            min-height: 90vh;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            color: var(--white); 
+            padding: 40px 0;
+            position: relative;
+            transition: background-image 1s ease-in-out;
+        }
+        .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 1.5s ease-in-out; opacity: 1; z-index: 0; }
+        .hero-bg.fade-out { opacity: 0; }
+        .hero::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.25)); z-index: 1;
+        }
+        .hero-content { position: relative; z-index: 2; max-width: 800px; padding: 20px; animation: fadeInUp 1s ease-out; }
+        .hero h1 { font-size: 3.5rem; text-shadow: 0 4px 15px rgba(0,0,0,0.8); margin-bottom: 20px; }
+        .hero p { font-size: 1.4rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8); margin-bottom: 40px; font-weight: 300; }
+        .hero-btn { display: inline-block; background-color: var(--accent-gold); color: var(--white); padding: 12px 35px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 1.1rem; transition: all 0.3s; border: 2px solid var(--accent-gold); }
+        .hero-btn:hover { background-color: transparent; border-color: var(--white); transform: translateY(-3px); }
+
+        /* --- Slider --- */
+        .slider-section { padding: 0 !important; background: transparent !important; margin: 0 !important; overflow: hidden; display: grid; gap: 14px; }
+        .slider-row { overflow: hidden; }
+        .slider-track { display: flex; gap: 14px; will-change: transform; }
+        .slide { flex: 0 0 300px; height: 200px; padding: 5px; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+        /* --- Weather --- */
+        .weather-poster { width: 100%; max-width: 800px; margin: 0 auto 20px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .weather-poster img { width: 100%; display: block; }
+
+        /* --- Pricing & Services Grid --- */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px; }
+        .card-box { border-radius: 15px; overflow: hidden; transition: transform 0.3s; height: 100%; display: flex; flex-direction: column; }
+        .card-box:hover { transform: translateY(-5px); }
+        .card-header { padding: 20px; text-align: center; color: white; background: var(--primary-green); }
+        .card-body { padding: 25px; flex-grow: 1; text-align: center; }
+        
+        .pkg-img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 15px; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        
+        .pkg-price { font-size: 2rem; font-weight: bold; color: var(--primary-green); text-align: center; margin: 15px 0; }
+        .list-style-none li { list-style: none; margin-bottom: 12px; font-size: 0.95rem; display: flex; align-items: start; text-align: left; }
+        .list-style-none li i { margin-right: 10px; margin-top: 4px; color: var(--primary-green); }
+
+        /* --- Explore & Accom --- */
+        .explore-item { margin-bottom: 20px; }
+        .explore-item h4 { color: var(--primary-green); margin-bottom: 5px; font-size: 1.2rem; }
+        .coming-soon-box { background: linear-gradient(135deg, #333, #555); color: #fff; padding: 40px; text-align: center; border-radius: 15px; margin-top: 30px; position: relative; overflow: hidden; }
+        .coming-soon-box::after { content: 'Coming Soon'; position: absolute; font-size: 5rem; color: rgba(255,255,255,0.05); top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; white-space: nowrap; }
+
+        /* --- Rules --- */
+        .rule-card { padding: 25px; border-radius: 10px; border-left: 5px solid var(--primary-green); margin-bottom: 20px; height: 100%; }
+        .rule-card h3 { margin-bottom: 15px; color: var(--primary-green); font-size: 1.3rem; }
+
+        /* --- FAQ --- */
+        .faq-item { margin-bottom: 10px; border-radius: 8px; overflow: hidden; }
+        .faq-question { width: 100%; text-align: left; background: rgba(255,255,255,0.7); padding: 15px 20px; border: none; font-weight: 500; color: var(--primary-green); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+        .faq-question:hover { background: rgba(255,255,255,0.9); }
+        .faq-question::after { content: '\f078'; font-family: 'Font Awesome 5 Free'; font-weight: 900; transition: transform 0.3s; }
+        .faq-item.active .faq-question::after { transform: rotate(180deg); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background: rgba(255,255,255,0.4); padding: 0 20px; }
+        .faq-answer p { padding: 15px 0; font-size: 0.95rem; }
+
+        /* --- Map & Footer --- */
+        footer { background: #2c3e50; padding: 60px 0 20px; color: white; }
+        header.shrink { padding: 5px 0; background: rgba(255,255,255,0.9); }
+        .floating-chat { position: fixed; right: 16px; bottom: 90px; display: flex; flex-direction: column; gap: 10px; z-index: 9999; }
+        .floating-chat a { display: flex; align-items: center; gap: 8px; background: #ffffff; color: var(--primary-green); text-decoration: none; padding: 10px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+        .status { display: inline-block; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+        .status.open { background: #e8fff0; color: #1b8a47; border: 1px solid #b6f0c9; }
+        .status.closed { background: #ffe8e8; color: #a52a2a; border: 1px solid #ffd0d0; }
+        .map-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .map-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* --- Real Estate --- */
+        .estate-promo-box { border-radius: 15px; padding: 30px; border: 2px dashed var(--accent-gold); }
+
+        /* --- Mobile --- */
+        .hamburger { display: none; background: transparent; border: none; font-size: 1.5rem; color: var(--primary-green); cursor: pointer; }
+        @media (max-width: 768px) {
+            .nav-menu { position: fixed; top: 0; right: -100%; width: 75%; height: 100vh; background: rgba(255,255,255,0.98); flex-direction: column; padding: 80px 20px; gap: 20px; transition: right 0.3s; box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
+            .nav-menu.open { right: 0; }
+            .hamburger { display: block; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+        
+        /* Animation Classes */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .promo-strip { background-color: var(--accent-gold); color: var(--white); padding: 10px 0; text-align: center; font-weight: 500; font-size: 0.9rem; }
+        .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(5px); display: none; z-index: 998; }
+        .popup-premium { position: fixed; top: 50%; left: 50%; width: 92%; max-width: 520px; background: rgba(255,255,255,0.15); backdrop-filter: blur(18px); border-radius: 22px; overflow: hidden; transform: translate(-50%, -50%) scale(0.7); opacity: 0; transition: 0.35s ease; z-index: 999; box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+        .popup-premium.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .popup-image img { width: 100%; height: 190px; object-fit: cover; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .popup-content { padding: 22px; color: white; }
+        .popup-content h2 { font-size: 26px; margin-bottom: 10px; font-weight: 700; }
+        .popup-content p { opacity: 0.9; margin-bottom: 16px; }
+        .popup-features { margin-bottom: 20px; }
+        .popup-features div { display: flex; align-items: center; margin-bottom: 8px; font-size: 15px; }
+        .popup-features span { margin-right: 10px; font-size: 18px; }
+        .popup-buttons { display: flex; gap: 10px; }
+        .btn-book { flex: 1; background: #1cbc60; padding: 12px; text-align: center; border-radius: 10px; font-weight: 600; color: #fff; transition: 0.3s; text-decoration: none; }
+        .btn-book:hover { transform: translateY(-3px); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+        .btn-share { width: 80px; background: rgba(255,255,255,0.2); border: none; color: white; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .btn-share:hover { background: rgba(255,255,255,0.35); }
+        .popup-close { position: absolute; top: 10px; right: 15px; font-size: 28px; cursor: pointer; color: white; }
+        .fishing-condition { margin: 60px auto; text-align: center; }
+        .section-title { font-size: 32px; color: #fff; margin-bottom: 6px; font-weight: 700; }
+        .section-desc { color: rgba(255,255,255,0.7); margin-bottom: 30px; }
+        .condition-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; padding: 0 10px; }
+        .condition-card { background: rgba(255,255,255,0.18); backdrop-filter: blur(15px); border-radius: 18px; padding: 22px; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,0.25); transition: 0.3s; animation: fadeInUp 0.6s ease; }
+        .condition-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+        .icon { font-size: 42px; margin-bottom: 8px; }
+        .condition-card h3 { font-size: 20px; margin-bottom: 6px; }
+        .highlight-card { background: rgba(0, 255, 120, 0.25); border: 1px solid rgba(0,255,120,0.3); }
+        .fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+        .fc-box { display: block; }
+        .fc-update-time { margin: 10px 0 20px; opacity: 0.9; }
+        .fc-icon-box { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); border-radius: 12px; font-size: 24px; color: #fff; }
+        .fc-card { background: rgba(255,255,255,0.04); padding: 16px; border-radius: 14px; display: flex; align-items: center; gap: 14px; }
+        .fc-card h4 { margin: 0; font-size: 1rem; color: #d4a373; font-weight: 700; }
+        .fc-card p { margin: 2px 0; color: #fff; opacity: 0.98; }
+        .fc-card .bar { margin-top: 6px; }
+        .fc-tip { margin-top: 8px; opacity: 1; background: rgba(212,163,115,0.18); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 10px; color: #fff; }
+        .fc-update-time { color: #fff; font-size: 1rem; }
+        .fc-update-time span { color: var(--accent); font-weight: 700; }
+        .fc-box.card-item h3, .fc-box.card-item p { color: #fff; }
+        #fc-summary { color: #fff; font-weight: 700; font-size: 1.15rem; }
+        #fc-score { color: #fff; font-weight: 700; }
+        
+        #tempNow, #windNow { 
+            font-size: 1.4rem; 
+            font-weight: 800; 
+            color: var(--primary-green);
+        }
+        #bestTime { 
+            color: #b45309;
+            font-weight: 700; 
+            font-size: 1.1rem;
+        }
+        .fc-icon {
+            font-size: 1.8rem;
+            color: var(--primary-green);
+        }
+        
+        .score-good { color: #1cbc60 !important; }
+        .score-medium { color: #e0b000 !important; }
+        .score-bad { color: #e15b5b !important; }
+        .fishing-condition { background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border-radius: 18px; padding: 24px; margin: 20px 0; backdrop-filter: blur(6px); }
+        .bar span { border-radius: 8px; }
+        @media (max-width: 768px) { .fc-grid { grid-template-columns: 1fr; } }
+
+        /* --- New Fishing Condition Dashboard --- */
+        .fc-dashboard {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .fc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .fc-title h2 { color: var(--primary-green); font-size: 1.8rem; margin: 0; }
+        .fc-title p { color: #666; margin: 5px 0 0; font-size: 0.9rem; }
+        .fc-date { text-align: right; font-size: 0.85rem; color: #888; background: #f0f2f5; padding: 5px 12px; border-radius: 20px; }
+
+        /* Grid Layout */
+        .fc-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        /* ฝั่งซ้าย: คะแนนรวม (The Gauge) */
+        .fc-score-card {
+            background: linear-gradient(145deg, #1a4d2e, #143d24);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .score-circle {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-gold) 0% 0%, rgba(255,255,255,0.1) 0% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            transition: background 1s ease-out;
+            box-shadow: 0 0 20px rgba(212, 163, 115, 0.3);
+        }
+        .score-inner {
+            width: 120px; height: 120px;
+            background: #1a4d2e;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .score-num { font-size: 2.5rem; font-weight: 800; line-height: 1; color: var(--accent-gold); }
+        .score-label { font-size: 0.8rem; opacity: 0.8; }
+        .score-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 5px; }
+
+        /* ฝั่งขวา: รายละเอียด (Metrics) */
+        .fc-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .metric-box {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+        }
+        .metric-box:hover { transform: translateY(-3px); }
+        .metric-icon {
+            width: 50px; height: 50px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-green);
+        }
+        .metric-info h4 { margin: 0; font-size: 0.85rem; color: #888; font-weight: 400; }
+        .metric-info p { margin: 0; font-size: 1.1rem; font-weight: 600; color: #333; }
+
+        /* Progress Bar เล็กๆ ในกล่อง */
+        .mini-bar { width: 100%; height: 4px; background: #eee; border-radius: 2px; margin-top: 5px; overflow: hidden; }
+        .mini-bar-fill { height: 100%; background: var(--secondary-green); width: 0%; transition: width 1s; }
+
+        /* ส่วนล่าง: Best Time & Tips */
+        .fc-footer { margin-top: 25px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+        .time-box, .tip-box { background: #fff8e1; border-radius: 12px; padding: 15px 20px; border-left: 4px solid var(--accent-gold); }
+        .tip-box { background: #e0f2f1; border-left-color: var(--primary-green); }
+        .fc-head { font-weight: 700; font-size: 0.95rem; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .fc-content, .fc-metrics, .fc-footer { grid-template-columns: 1fr; }
+            .fc-header { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* --- FISH RADAR THEME & ANIMATIONS --- */
+        @keyframes radar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        @keyframes float-icon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes spin-sun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .live-dot { width: 10px; height: 10px; background-color: #10b981; border-radius: 50%; display: inline-block; margin-right: 8px; animation: pulse-green 2s infinite; }
+        .fc-score-card { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); border-radius: 20px; padding: 30px; text-align: center; color: white; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .fc-score-card::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(transparent, rgba(0, 255, 136, 0.1), transparent 30%); animation: radar-spin 4s linear infinite; border-radius: 50%; pointer-events: none; }
+        .fc-score-circle { width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(var(--accent-gold) 0% 0%, rgba(255,255,255,0.1) 0% 100%); display: flex; align-items: center; justify-content: center; margin-bottom: 15px; position: relative; z-index: 2; box-shadow: 0 0 20px rgba(0,0,0,0.5); transition: background 1s ease-out; }
+        .fc-score-inner { width: 140px; height: 140px; background: #1a2e35; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; }
+        .score-val { font-size: 3.5em; font-weight: 800; line-height: 1; background: linear-gradient(to bottom, #fff, #a5d6a7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .score-label { font-size: 0.8em; color: #81c784; text-transform: uppercase; letter-spacing: 1px; }
+        .fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .fc-box { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); padding: 20px; border-radius: 15px; display: flex; align-items: center; gap: 15px; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .fc-box:hover { transform: translateY(-5px) scale(1.02); border-color: var(--primary-green); }
+        .anim-sun { animation: spin-sun 10s linear infinite; color: #f59e0b; }
+        .anim-cloud { animation: float-icon 3s ease-in-out infinite; color: #64748b; }
+        .anim-wind { animation: float-icon 2s ease-in-out infinite alternate; color: #3b82f6; }
+        .anim-water { animation: float-icon 4s ease-in-out infinite reverse; color: #0ea5e9; }
+        .fc-icon { width: 50px; height: 50px; background: #f3f4f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--primary-green); }
+        .fc-info h4 { font-size: 0.9rem; color: #555; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin: 0; }
+        .fc-info p { margin: 0; font-size: 1.2em; font-weight: 600; color: #333; }
+        .mini-bar { background: #e2e8f0; height: 8px; border-radius: 4px; margin-top: 5px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1); }
+        .mini-bar-fill { border-radius: 4px; box-shadow: 0 0 10px rgba(0,0,0,0.1); height: 100%; transition: 1s ease-out; }
+        .fc-footer { grid-column: span 2; display: flex; gap: 15px; margin-top: 20px; }
+        .fc-tip-box { flex: 1; padding: 15px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .fc-head { font-weight: 700; margin-bottom: 5px; }
+        .fc-dashboard { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+        .fc-summary { font-size: 1.3em; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        @media (max-width: 768px) { .fc-dashboard, .fc-grid, .fc-footer { grid-template-columns: 1fr; display: flex; flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "TouristAttraction",
+      "name": "Dr.Myland Angler Resort",
+      "description": "บ่อตกปลาธรรมชาติและรีสอร์ตในสวนผลไม้",
+      "image": "https://www.drmyland.com/hero.webp",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "244 อำเภออู่ทอง",
+        "addressRegion": "สุพรรณบุรี",
+        "postalCode": "72160",
+        "addressCountry": "TH"
+      },
+      "openingHoursSpecification": [{
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+        "opens": "08:00",
+        "closes": "20:00"
+      }],
+      "telephone": "081-429-4353",
+      "url": "https://www.drmyland.com"
+    }
+    </script>
+    <script>
+      const tracks = document.querySelectorAll('.slider-track');
+      tracks.forEach(track => {
+        const speed = 30000;
+        let start = null;
+        const totalWidth = track.scrollWidth;
+        function step(ts){
+          if(!start) start = ts;
+          const elapsed = ts - start;
+          const x = (elapsed / speed) * totalWidth;
+          track.style.transform = `translateX(-${x % totalWidth}px)`;
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        const lat=14.5936, lon=99.8879;
+        const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,windspeed_10m,precipitation&daily=sunrise,sunset&timezone=auto`;
+        const map={0:'ท้องฟ้าแจ่มใส',1:'มีเมฆบางส่วน',2:'เมฆครึ้ม',3:'เมฆมาก',45:'หมอก',48:'หมอกน้ำแข็ง',51:'ฝนปรอยเล็กน้อย',53:'ฝนปรอยปานกลาง',55:'ฝนปรอยมาก',61:'ฝนเล็กน้อย',63:'ฝนปานกลาง',65:'ฝนหนัก',71:'หิมะเล็กน้อย',73:'หิมะปานกลาง',75:'หิมะหนัก',80:'ฝนฟ้าคะนองเล็กน้อย',81:'ฝนฟ้าคะนองปานกลาง',82:'ฝนฟ้าคะนองหนัก'};
+        function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+        function pct(v,scale){return clamp((v/scale)*100,0,100);}
+        fetch(url).then(r=>r.json()).then(d=>{
+          const cw=d.current_weather||{};
+          const hourly=d.hourly||{};
+          const time=cw.time;
+          let idx=0;
+          if(hourly.time&&Array.isArray(hourly.time)){idx=hourly.time.indexOf(time); if(idx<0)idx=0;}
+          
+          const temp=cw.temperature;
+          const wind=cw.windspeed;
+          const code=cw.weathercode;
+          const precip=hourly.precipitation?hourly.precipitation[idx]||0:0;
+          const weatherText=map[code]||'มีเมฆ';
+
+          document.getElementById('weatherText').textContent=weatherText;
+          document.getElementById('tempNow').textContent=Math.round(temp);
+          document.getElementById('windNow').textContent=Math.round(wind);
+
+          const tempPct=pct(temp,40);
+          const windPct=pct(wind,30);
+          const clarityPct=clamp(100-(clamp(precip,0,20)/20)*50-(windPct*0.5),0,100);
+
+          document.getElementById('bar-temp').style.width=`${tempPct}%`;
+          document.getElementById('bar-wind').style.width=`${windPct}%`;
+          document.getElementById('bar-clarity').style.width=`${clarityPct}%`;
+
+          let waterCondition='ใสปานกลาง';
+          if(clarityPct>=70) waterCondition='ใส (มองเห็นชัด)';
+          else if(clarityPct>=40) waterCondition='ขุ่นเล็กน้อย';
+          else waterCondition='ค่อนข้างขุ่น';
+          document.getElementById('waterCondition').textContent=waterCondition;
+
+          function mapPercent(v,min,max){return clamp(((v-min)/(max-min))*100,0,100);}
+          const tempScore = mapPercent(temp,15,35)*0.35;
+          const weatherScore = (weatherText.includes('ครึ้ม') ? 60 : 80) * 0.2;
+          const waterScore = (waterCondition.includes('ใส') ? 90 : 60) * 0.45;
+          const score = Math.round(tempScore + weatherScore + waterScore);
+
+          const elScore = document.getElementById('fc-score');
+          const circle = document.getElementById('scoreCircle');
+          if(elScore){ 
+              elScore.textContent = `${score}%`; 
+              let color = '#e15b5b';
+              if(score > 80) color = '#1cbc60';
+              else if(score > 60) color = '#e0b000';
+              
+              circle.style.background = `conic-gradient(${color} ${score}%, rgba(255,255,255,0.1) 0% 100%)`;
+          }
+
+          let summary = 'ปานกลาง (ตกได้เรื่อยๆ)';
+          if(score>80) summary='ดีมาก (เหมาะแก่การตก!)'; else if(score<50) summary='ยาก (ปลาอาจระแวง)';
+          document.getElementById('fc-summary').textContent = summary;
+
+          const daily=d.daily||{};
+          const sunrise=daily.sunrise&&daily.sunrise[0];
+          const sunset=daily.sunset&&daily.sunset[0];
+          let best='07:00 - 10:00 และ 15:00 - 17:00';
+          if(sunrise&&sunset){
+            const s1=new Date(sunrise); const s2=new Date(sunset);
+            const m1=new Date(s1.getTime()+3*3600000); const m2=new Date(s2.getTime()-3*3600000);
+            function fmt(t){return t.toTimeString().substring(0,5);}            
+            best=`${fmt(s1)} - ${fmt(m1)} และ ${fmt(m2)} - ${fmt(s2)}`;
+          }
+          document.getElementById('bestTime').textContent=best;
+          
+          const tip = wind >= 20 ? 'ลมแรง: ใช้เหยื่อหนัก/หน้าดิน ตีเลาะขอบฝั่ง' : 'น้ำนิ่ง: ใช้เหยื่อสด/ผิวน้ำ ช่วงเช้า-เย็น ดีที่สุด';
+          document.getElementById('fc-tip').textContent = tip;
+
+          const now=new Date();
+          document.getElementById('fc-updated').textContent=now.toLocaleString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' น.';
+        
+        }).catch((err)=>{
+            console.error(err);
+            document.getElementById('fc-summary').textContent = "ไม่สามารถโหลดข้อมูลได้";
+        });
+      });
+    </script>
+
+    <header>
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="logo"><a href="#"><img src="Logo.gif" alt="Dr.Myland Logo" loading="lazy"></a></div>
+                <button class="hamburger" aria-label="เมนู"><i class="fas fa-bars"></i></button>
+                <nav class="nav-menu">
+                    <a href="#services">บริการของเรา</a>
+                    <a href="#pricing">แพ็กเกจ</a>
+                    <a href="#explore">สำรวจพื้นที่</a>
+                    <a href="#rules">กฎระเบียบ</a>
+                    <a href="#real-estate" style="color: var(--accent-gold); font-weight:bold;">ขายที่ดิน</a>
+                    <a href="#faq">คำถามที่พบบ่อย</a>
+                    <a href="#contact" class="btn-contact btn">ติดต่อเรา</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <div class="promo-strip">โปรแรง! Semi-Buffet เริ่มต้น 100 บาท | ที่ดินผ่อนตรง ฟรีค่าโอน!</div>
+    <div class="container" style="text-align:center; margin-top:10px;">
+        <div class="status open">วันนี้เปิดให้บริการปกติ</div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1>Dr.Myland Angler Resort</h1>
+            <p>อาณาจักรแห่งการพักผ่อน ตกปลา และธรรมชาติ<br>บนพื้นที่สีเขียวส่วนตัวของคุณ</p>
+            <a href="#pricing" class="hero-btn btn">ดูแพ็กเกจราคา <i class="fas fa-fish"></i></a>
+        </div>
+    </section>
+
+    <section class="fishing-condition glass-panel">
+        <div class="container">
+            <div class="fc-dashboard">
+                <div style="grid-column: span 2; display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:10px;">
+                    <div>
+                        <h2 style="margin:0; color:var(--primary-green);"><i class="fas fa-water"></i> สภาพอากาศและน้ำ</h2>
+                        <p style="margin:5px 0 0; color:#666;">ข้อมูลช่วยตัดสินใจสำหรับนักตกปลา (Real-time)</p>
+                    </div>
+                    <div style="font-size:0.9em; color:#888; text-align:right;">
+                        อัปเดต: <span id="fc-updated">--:--</span>
+                    </div>
+                </div>
+
+                <div class="fc-score-card">
+                    <div class="fc-score-circle" id="scoreCircle">
+                        <div class="fc-score-inner">
+                            <span class="score-val" id="fc-score">--%</span>
+                            <span class="score-label">โอกาสกัด</span>
+                        </div>
+                    </div>
+                    <div class="fc-summary" id="fc-summary">กำลังคำนวณ...</div>
+                </div>
+
+                <div class="fc-grid">
+                    <div class="fc-box">
+                        <div class="fc-icon"><i id="icon-weather" class="fas fa-cloud-sun anim-cloud"></i></div>
+                        <div class="fc-info" style="width:100%">
+                            <h4><span class="live-dot"></span>Live อากาศ</h4>
+                            <p id="weatherText">--</p>
+                        </div>
+                    </div>
+                    <div class="fc-box" style="background: linear-gradient(135deg, #fff5f7, #fff0f5); border: 1px solid #fecdd3;">
+                        <div class="fc-icon"><i class="fas fa-thermometer-half"></i></div>
+                        <div class="fc-info" style="width:100%">
+                            <h4>🌡️ อุณหภูมิ</h4>
+                            <p><span id="tempNow" style="color:#dc2626; font-weight:800; font-size:1.4rem;">--</span>°C</p>
+                            <div class="mini-bar"><div id="bar-temp" class="mini-bar-fill" style="background:linear-gradient(90deg, #f87171, #ef4444); box-shadow:0 0 8px #ef4444;"></div></div>
+                        </div>
+                    </div>
+                    <div class="fc-box" style="background: linear-gradient(135deg, #f0f9ff, #eff6ff); border: 1px solid #bfdbfe;">
+                        <div class="fc-icon"><i class="fas fa-wind anim-wind"></i></div>
+                        <div class="fc-info" style="width:100%">
+                            <h4>💨 ลม</h4>
+                            <p><span id="windNow" style="color:#2563eb; font-weight:800; font-size:1.4rem;">--</span> km/h</p>
+                            <div class="mini-bar"><div id="bar-wind" class="mini-bar-fill" style="background:linear-gradient(90deg, #60a5fa, #3b82f6); box-shadow:0 0 8px #3b82f6;"></div></div>
+                        </div>
+                    </div>
+                    <div class="fc-box" style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border: 1px solid #bbf7d0;">
+                        <div class="fc-icon"><i class="fas fa-water anim-water"></i></div>
+                        <div class="fc-info" style="width:100%">
+                            <h4>💧 สภาพน้ำ</h4>
+                            <p id="waterCondition" style="color:#0891b2; font-weight:600;">ใสปานกลาง</p>
+                            <div class="mini-bar"><div id="bar-clarity" class="mini-bar-fill" style="width:70%; background:linear-gradient(90deg, #34d399, #10b981); box-shadow:0 0 8px #10b981;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fc-footer">
+                    <div class="fc-tip-box" style="background:#ecfdf5; border-color:#10b981;">
+                        <div class="fc-head" style="color:#047857;"><i class="fas fa-clock"></i> ช่วงเวลานาทีทอง</div>
+                        <div id="bestTime">06:30 - 09:30 และ 15:00 - 18:00</div>
+                    </div>
+                    <div class="fc-tip-box">
+                        <div class="fc-head"><i class="fas fa-lightbulb"></i> ทริควันนี้</div>
+                        <div id="fc-tip">ใช้เหยื่อสดช่วงเช้า-เย็น ตั้งความลึก 1.5ม.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="partners" class="glass-panel">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>ลูกค้าที่แวะเวียนเข้ามา</h2>
+                <div class="divider"></div>
+                <p>ขอบคุณร้านค้าและครีเอเตอร์ที่มาเยี่ยม</p>
+            </div>
+            <div class="grid-container" style="align-items:center;">
+                <div class="card-box" data-aos="zoom-in"><img src="Review7.webp" alt="Partner" loading="lazy" class="pkg-img"></div>
+                <div class="card-box" data-aos="zoom-in" data-aos-delay="50"><img src="Review8.webp" alt="Partner" loading="lazy" class="pkg-img"></div>
+                <div class="card-box" data-aos="zoom-in" data-aos-delay="100"><img src="Review9.webp" alt="Partner" loading="lazy" class="pkg-img"></div>
+                <div class="card-box" data-aos="zoom-in" data-aos-delay="150"><img src="Review10.webp" alt="Partner" loading="lazy" class="pkg-img"></div>
+                <div class="card-box" data-aos="zoom-in" data-aos-delay="200"><img src="Review11.webp" alt="Partner" loading="lazy" class="pkg-img"></div>
+                <div class="card-box" data-aos="zoom-in" data-aos-delay="250"><img src="Review12.webp" alt="Partner" loading="lazy" class="pkg-img"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="stock" class="glass-panel">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>ปล่อยปลา (รายสัปดาห์)</h2>
+                <div class="divider"></div>
+                <p>อัปเดตจำนวนและชนิดปลาเพื่อความมั่นใจ</p>
+            </div>
+            <div class="grid-container" id="liveStockArea">
+                <p style="text-align:center; width:100%; color:#fff;">กำลังโหลดข้อมูลปลาล่าสุด...</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="slider-section">
+        <div class="slider-row">
+            <div class="slider-track">
+                <div class="slide"><img src="Review1.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review2.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review3.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review4.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review5.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review6.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review1.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review2.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review3.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review4.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review5.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review6.webp" alt="Review" loading="lazy"></div>
+            </div>
+        </div>
+        <div class="slider-row">
+            <div class="slider-track track-reverse">
+                <div class="slide"><img src="Review7.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review8.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review9.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review10.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review11.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review12.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review7.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review8.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review9.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review10.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review11.webp" alt="Review" loading="lazy"></div>
+                <div class="slide"><img src="Review12.webp" alt="Review" loading="lazy"></div>
+            </div>
+        </div>
+    </div>
+
+    <section id="pricing" class="glass-panel">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>แพ็กเกจตกปลา</h2>
+                <div class="divider"></div>
+                <p>เลือกรูปแบบที่ใช่สำหรับคุณ</p>
+            </div>
+
+            <div class="grid-container">
+                <div class="card-box glass-panel" data-aos="fade-up" onclick="openPopupPremium('semi')">
+                    <div class="card-header" style="background: linear-gradient(135deg, #4caf50, #2e7d32);">
+                        <h3><i class="fas fa-leaf"></i> Semi-Buffet</h3>
+                        <span>เหมาะสำหรับมือใหม่</span>
+                    </div>
+                    <div class="card-body">
+                        <img src="100.webp" alt="Ticket 100" class="pkg-img" loading="lazy">
+                        <div class="pkg-price">100 - 150 ฿</div>
+                        <ul class="list-style-none">
+                            <li><i class="fas fa-check-circle"></i> <strong>ฟรี!</strong> นำปลาออกได้ 1 - 2 กก.</li>
+                            <li><i class="fas fa-check-circle"></i> ส่วนเกินคิดตามน้ำหนัก (นิล 60-80, ดุก 50-70)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card-box glass-panel" data-aos="fade-up" data-aos-delay="100" onclick="openPopupPremium('full')">
+                    <div class="card-header" style="background: linear-gradient(135deg, #d4a373, #8d6e63);">
+                        <h3><i class="fas fa-crown"></i> Full Buffet</h3>
+                        <span>สำหรับสายขน</span>
+                    </div>
+                    <div class="card-body">
+                        <img src="450.webp" alt="Ticket 450" class="pkg-img" loading="lazy">
+                        <div class="pkg-price">300 - 500 ฿</div>
+                        <ul class="list-style-none">
+                            <li><i class="fas fa-check-circle"></i> <strong>ไม่อั้น!</strong> หรือจำกัดเพดานสูง</li>
+                            <li><i class="fas fa-calendar-alt"></i> เฉพาะวันลงปลาใหม่</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card-box glass-panel" data-aos="fade-up" data-aos-delay="200" onclick="openPopupPremium('match')">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1976d2, #0d47a1);">
+                        <h3><i class="fas fa-trophy"></i> จัดแมตช์แข่งขัน</h3>
+                        <span>กิจกรรมล่ารางวัล</span>
+                    </div>
+                    <div class="card-body">
+                        <img src="500.webp" alt="Ticket 500" class="pkg-img" loading="lazy">
+                        <div class="pkg-price">400 - 1,000 ฿</div>
+                        <ul class="list-style-none">
+                            <li><i class="fas fa-clock"></i> อาทิตย์ 09.00 - 16.00 น.</li>
+                            <li><i class="fas fa-medal"></i> ชิงเงินรางวัลปลาไซส์/น้ำหนัก</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="glass-panel" style="background: rgba(255,255,255,0.6) !important;">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>บริการและร้านค้า</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="grid-container">
+                <div class="card-box glass-panel" data-aos="fade-right">
+                    <div class="card-header">
+                        <h3><i class="fas fa-concierge-bell"></i> Dr.Myland Service Center</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-style-none">
+                            <li><i class="fas fa-clock"></i> <strong>Check-in:</strong> 08:00 - 20:00 น.</li>
+                            <li><i class="fas fa-coffee"></i> <strong>Cafe & Food:</strong> กาแฟสด, อาหารตามสั่ง</li>
+                            <li><i class="fas fa-shopping-basket"></i> <strong>Pro Shop:</strong> เหยื่อสูตรเด็ด, อุปกรณ์ปลายสาย</li>
+                            <li><i class="fas fa-parking"></i> <strong>Parking:</strong> ลานจอดรถกว้างขวาง ปลอดภัย</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card-box glass-panel" data-aos="fade-left">
+                    <div class="card-header" style="background: var(--accent-gold);">
+                        <h3><i class="fas fa-hand-holding-usd"></i> เช่าอุปกรณ์ & ราคาเหยื่อ</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-style-none">
+                            <li><i class="fas fa-fish"></i> <strong>เช่าคันเบ็ด:</strong> 100 บ./ชุด (มัดจำ 200-500)</li>
+                            <li><i class="fas fa-bread-slice"></i> <strong>ขนมปัง/รำ:</strong> ถุง 20-30 บ. / ถัง 50-80 บ.</li>
+                            <li><i class="fas fa-flask"></i> <strong>หัวเชื้อบ่อ:</strong> 30-50 บ./ขวด</li>
+                            <li><i class="fas fa-worm"></i> <strong>เหยื่อสด:</strong> 40-60 บ.</li>
+                            <li><i class="fas fa-net-with-fish"></i> <strong>สวิงตักปลา:</strong> ฟรี (วางจุดบริการ)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="explore" class="glass-panel">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>สำรวจพื้นที่ของเรา</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 30px;">
+                <div style="flex: 1; min-width: 300px;" data-aos="fade-right">
+                    <div class="explore-item glass-panel" style="padding: 20px; border-left: 4px solid #1a4d2e;">
+                        <h4><i class="fas fa-water"></i> Grand Lake (บ่อ 3 ไร่)</h4>
+                        <p>บ่อหลักขนาดใหญ่ที่สุด ลึกและกว้าง ท้าทายฝีมือด้วยปลาเกมหลากหลายชนิด เหมาะสำหรับมือโปรที่ต้องการเย่อกับปลาใหญ่</p>
+                    </div>
+                    <div class="explore-item glass-panel" style="padding: 20px; border-left: 4px solid #4f772d;">
+                        <h4><i class="fas fa-tree"></i> Fruit Garden (สวนผลไม้)</h4>
+                        <p>เดินชมสวนผลไม้ร่มรื่น สูดอากาศบริสุทธิ์ เป็นพื้นที่สีเขียวที่โอบล้อมบ่อปลา ให้ความรู้สึกเหมือนมาพักผ่อนบ้านสวน</p>
+                    </div>
+                </div>
+
+                <div style="flex: 1; min-width: 300px;" data-aos="fade-left">
+                    <div class="coming-soon-box">
+                        <h3 style="font-size: 1.8rem; margin-bottom: 10px;"><i class="fas fa-bed"></i> ที่พักท่ามกลางธรรมชาติ</h3>
+                        <p>โซนที่พักรูปแบบใหม่ พร้อมวิวบ่อปลาและสวนผลไม้</p>
+                        <p style="opacity: 0.8; margin-top: 5px;">(อยู่ระหว่างการปรับปรุง - เปิดให้บริการเร็วๆ นี้)</p>
+                        <button style="margin-top: 20px; padding: 10px 25px; border-radius: 50px; border: 1px solid white; background: transparent; color: white; cursor: pointer;">
+                            <i class="far fa-bell"></i> แจ้งเตือนเมื่อเปิดจอง
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="rules" class="glass-panel" style="background: rgba(255,255,255,0.7) !important;">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>กฎระเบียบและกติกา</h2>
+                <div class="divider"></div>
+            </div>
+            
+            <div class="grid-container">
+                <div class="rule-card glass-panel" data-aos="fade-up">
+                    <h3><i class="fas fa-fish"></i> หมวดการตกปลา (Gameplay)</h3>
+                    <ul class="list-style-none">
+                        <li><i class="fas fa-check"></i> <strong>เบ็ด:</strong> เบ็ดตัวเดียว (Single Hook) เท่านั้น ห้ามเบ็ดนรก/สามทาง</li>
+                        <li><i class="fas fa-check"></i> <strong>เงี่ยง:</strong> ต้องบีบเงี่ยง หรือใช้ไร้เงี่ยง (Barbless)</li>
+                        <li><i class="fas fa-check"></i> <strong>สายเอ็น:</strong> ห้ามใช้สาย PE/ถัก (บาดตัวปลา)</li>
+                        <li><i class="fas fa-check"></i> <strong>เหยื่อ:</strong> ห้ามเหยื่อหมักเหม็น/มีพิษ ใช้เหยื่อบ่อเท่านั้น</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card glass-panel" data-aos="fade-up" style="border-left-color: var(--accent-gold);">
+                    <h3 style="color: var(--accent-gold);"><i class="fas fa-user-friends"></i> มารยาท & ความปลอดภัย</h3>
+                    <ul class="list-style-none">
+                        <li><i class="fas fa-exclamation-triangle"></i> <strong>การวัดปลา:</strong> ห้ามวัดแรงเกิน หรือวัดสวน</li>
+                        <li><i class="fas fa-sync"></i> <strong>Cross Line:</strong> กรุณาเก็บสายเมื่อเพื่อนข้างๆ ได้ปลา</li>
+                        <li><i class="fas fa-swimmer" style="color: red;"></i> <strong>ห้ามลงน้ำ:</strong> ฝ่าฝืนเชิญออกทันที</li>
+                        <li><i class="fas fa-balance-scale"></i> <strong>ขโมยปลา:</strong> ปรับ 10 เท่า หรือ 1,000 บาท</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card glass-panel" data-aos="fade-up" style="border-left-color: var(--danger-red);">
+                    <h3 style="color: var(--danger-red);"><i class="fas fa-tools"></i> อุปกรณ์เสียหาย (Damages)</h3>
+                    <ul class="list-style-none">
+                        <li><i class="fas fa-money-bill"></i> <strong>ทำคันหัก:</strong> ปรับ 500 - 1,000 บาท</li>
+                        <li><i class="fas fa-cogs"></i> <strong>ทำรอกพัง:</strong> ปรับตามสภาพจริง</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="glass-panel">
+        <div class="container" style="max-width: 800px;">
+            <div class="section-header" data-aos="fade-up">
+                <h2>คำถามที่พบบ่อย (FAQ)</h2>
+                <div class="divider"></div>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item glass-panel" data-aos="fade-up">
+                    <button class="faq-question">บ่อเปิดให้บริการกี่โมง?</button>
+                    <div class="faq-answer">
+                        <p>บ่อตกปลาและจุดบริการ Check-in เปิดให้บริการตั้งแต่เวลา 08:00 - 20:00 น. ทุกวัน</p>
+                    </div>
+                </div>
+                <div class="faq-item glass-panel" data-aos="fade-up">
+                    <button class="faq-question">ไม่มีอุปกรณ์มา มีให้เช่าไหม?</button>
+                    <div class="faq-answer">
+                        <p>มีบริการเช่าคันเบ็ดชุดมาตรฐาน ราคา 100 บาท/ชุด (มีค่ามัดจำ 200-500 บาท คืนให้เมื่อนำของมาคืน)</p>
+                    </div>
+                </div>
+                <div class="faq-item glass-panel" data-aos="fade-up">
+                    <button class="faq-question">นำเหยื่อข้างนอกมาได้ไหม?</button>
+                    <div class="faq-answer">
+                        <p>เพื่อรักษาคุณภาพน้ำ อนุญาตให้ใช้เฉพาะเหยื่อที่ทางบ่อจำหน่าย หรือเหยื่อสดที่ไม่มีสารเคมี/หมักเหม็น เท่านั้นครับ</p>
+                    </div>
+                </div>
+                <div class="faq-item glass-panel" data-aos="fade-up">
+                    <button class="faq-question">มีที่พักค้างคืนไหม?</button>
+                    <div class="faq-answer">
+                        <p>ขณะนี้โซนที่พักกำลังอยู่ระหว่างการปรับปรุงและก่อสร้างเพิ่มเติม จะเปิดให้บริการเร็วๆ นี้ครับ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="real-estate" class="glass-panel">
+        <div class="container">
+            <div class="estate-hero" data-aos="fade-up">
+                <h3>เกษียณแล้ว…สุขแบบไหนดี?</h3>
+                <h4>อยากมีชีวิตเบิกบาน…มาอยู่ด้วยกันนะ <i class="fas fa-smile-beam"></i></h4>
+            </div>
+
+            <div class="grid-container" style="align-items: center;">
+                <div data-aos="fade-right">
+                    <div style="position: relative; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+                        <img src="https://images.unsplash.com/photo-1524813686514-a5756c97759e?auto=format&fit=crop&w=900&q=80" alt="Land Plan" style="width: 100%; display: block;" loading="lazy">
+                        <div style="position: absolute; top: 20px; right: 20px; background: rgba(255,0,0,0.8); color: white; padding: 10px 20px; border-radius: 50px; font-weight: bold;">
+                             🔥 ผ่อนได้ ไม่ต้องกู้แบงค์
+                        </div>
+                    </div>
+                </div>
+
+                <div class="estate-promo-box glass-panel" data-aos="fade-left" style="background: rgba(255,255,255,0.7) !important;">
+                    <h3 style="color: var(--primary-green); margin-bottom: 20px;">
+                        <i class="fas fa-map-marked-alt"></i> Dr.My Land @สุพรรณบุรี อู่ทอง
+                    </h3>
+                    <p style="margin-bottom: 20px;">โครงการสำหรับผู้ที่ชอบความสงบ เป็นส่วนตัว ใช้ชีวิตวันว่างปลูกผัก ทำสวน... สร้าง <strong>"ชุมชนแห่งความสุข"</strong></p>
+
+                    <h4 style="color: var(--accent-gold); border-bottom: 2px solid #eee; padding-bottom: 5px; margin-bottom:10px;">
+                        <i class="fas fa-gift"></i> โปรโมชั่นผ่อนตรง & สมาชิกใหม่
+                    </h4>
+                    <ul class="list-style-none">
+                        <li><i class="fas fa-check"></i> ไม่ต้องมีคนค้ำ / ไม่เช็คเครดิต</li>
+                        <li><i class="fas fa-check"></i> ผ่อนนานสูงสุด 84 งวด</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>ฟรี!</strong> ขุดบ่อน้ำ + ปรับหน้าดิน + ค่าโอน</li>
+                    </ul>
+
+                    <div style="background: #1a4d2e; color: #fff; padding: 15px; border-radius: 10px; text-align: center; margin-top: 20px;">
+                        <p style="opacity: 0.9; font-size: 0.9rem;">ราคาผ่อนเริ่มต้นเพียง</p>
+                        <h4 style="font-size: 1.8rem; color: #d4a373;">X,XXX / ไร่</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; color: white;">
+                <div>
+                    <h4 style="color: var(--accent-gold); margin-bottom: 20px;">Dr.Myland Angler Resort</h4>
+                    <p style="opacity: 0.8; margin-bottom:15px;">ธรรมชาติ...ที่คุณเป็นเจ้าของได้</p>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 10px;"><i class="fas fa-phone-alt" style="margin-right:10px;"></i> 081-429-4353</li>
+                        <li style="margin-bottom: 10px;"><i class="fab fa-facebook" style="margin-right:10px;"></i> Dr.MyLand ดินแดนสุขเกษียณสู่เกษียณสุข</li>
+                        <li style="margin-bottom: 10px;"><i class="fas fa-clock" style="margin-right:10px;"></i> 09:00 - 22:00 น.</li>
+                    </ul>
+                </div>
+                
+                <div style="grid-column: span 2;">
+                    <h4 style="color: var(--accent-gold); margin-bottom: 20px;">
+                        <i class="fas fa-map-marked-alt"></i> แผนที่และการเดินทาง
+                    </h4>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.9;">
+                        <i class="fas fa-location-arrow"></i> โครงการ My Land ที่ดินเพื่อการเกษียณ เลขที่ 244 อำเภออู่ทอง สุพรรณบุรี 72160
+                    </p>
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126332.0!2d99.887874!3d14.593632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1sDrMyland%20Fishing%20Park!2sSuphan%20Buri!5e0!3m2!1sth!2sth!4v1733180000000!5m2!1sth!2sth" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Dr.Myland Location"></iframe>
+                    </div>
+                    <div style="margin-top: 10px; text-align: right;">
+                         <a href="google.com/maps?ll=14.593632,99.887874&z=16&t=m&hl=th&gl=TH&mapclient=embed&cid=7282618597251057721" target="_blank" style="color: var(--accent-gold); text-decoration: none; font-weight: bold;">
+                            <i class="fas fa-directions"></i> กดเพื่อนำทางผ่าน Google Maps
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; opacity: 0.8; color: white;">
+                © 2025 Dr.Myland Angler Resort. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <div style="position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; display: flex; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 9999;" class="mobile-sticky">
+        <a href="tel:0814294353" style="flex: 1; padding: 15px; text-align: center; border-right: 1px solid #eee; color: var(--primary-green); text-decoration: none;"><i class="fas fa-phone"></i> โทรเลย</a>
+        <a href="https://www.facebook.com/Dr.MyLand/?locale=th_TH" target="_blank" style="flex: 1; padding: 15px; text-align: center; border-right: 1px solid #eee; color: var(--fb-blue); text-decoration: none;"><i class="fab fa-facebook"></i> เพจ</a>
+        <a href="#contact" style="flex: 1; padding: 15px; text-align: center; background: var(--primary-green); color: #fff; text-decoration: none;">จองคิว</a>
+    </div>
+
+    <div class="floating-chat">
+        <a href="tel:0814294353"><i class="fas fa-phone"></i> โทร</a>
+        <a href="https://line.me/R/ti/p/@DrMyland" target="_blank"><i class="fab fa-line"></i> LINE</a>
+        <a href="https://www.facebook.com/Dr.MyLand/?locale=th_TH" target="_blank"><i class="fab fa-facebook-messenger"></i> Messenger</a>
+    </div>
+
+    <div class="floating-contact">
+        <a href="tel:0814294353" class="call"><i class="fas fa-phone"></i></a>
+        <a href="https://m.me/Dr.MyLand" target="_blank" class="msg"><i class="fab fa-facebook-messenger"></i></a>
+        <a href="https://line.me/R/ti/p/@DrMyland" target="_blank" class="line"><i class="fab fa-line"></i></a>
+    </div>
+
+    <div id="popupOverlay" class="popup-overlay" onclick="closePopupPremium()"></div>
+    <div id="popupPremium" class="popup-premium" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="popup-image">
+            <img id="popupImg" src="" alt="">
+        </div>
+        <div class="popup-content">
+            <h2 id="popupTitle"></h2>
+            <p id="popupDesc"></p>
+            <div class="popup-features" id="popupFeatureList"></div>
+            <div class="popup-buttons">
+                <a id="popupBookBtn" href="#" class="btn-book">จองแพ็กเกจนี้</a>
+                <button class="btn-share" onclick="sharePackage()">แชร์</button>
+            </div>
+        </div>
+        <span class="popup-close" onclick="closePopupPremium()">×</span>
+    </div>
+
+    <script>
+        // Mobile Menu
+        const ham = document.querySelector('.hamburger');
+        const nav = document.querySelector('.nav-menu');
+        if(ham && nav) {
+            ham.addEventListener('click', () => { nav.classList.toggle('open'); });
+            nav.querySelectorAll('a').forEach(l => l.addEventListener('click', () => nav.classList.remove('open')));
+        }
+        
+        // Hide Sticky on Desktop
+        const style = document.createElement('style');
+        style.innerHTML = `@media(min-width: 769px) { .mobile-sticky { display: none !important; } }`;
+        document.head.appendChild(style);
+
+        // FAQ Accordion Logic
+        const acc = document.getElementsByClassName("faq-question");
+        for (let i = 0; i < acc.length; i++) {
+            acc[i].addEventListener("click", function() {
+                this.parentElement.classList.toggle("active");
+                const panel = this.nextElementSibling;
+                if (panel.style.maxHeight) {
+                    panel.style.maxHeight = null;
+                } else {
+                    panel.style.maxHeight = panel.scrollHeight + "px";
+                } 
+            });
+        }
+
+        // Hero Slideshow with smooth fade
+        // แก้ไข: เปลี่ยนเป็น .webp และใช้ชื่อ Review ที่มีอยู่
+        const heroImages = ['Review2.webp', 'Review1.webp', 'Review2.webp'];
+        let idx = 0;
+        const heroBg = document.querySelector('.hero-bg');
+        if (heroBg) {
+            heroBg.style.backgroundImage = `url('${heroImages[idx]}')`;
+            setInterval(() => {
+                heroBg.classList.add('fade-out');
+                setTimeout(() => {
+                    idx = (idx + 1) % heroImages.length;
+                    heroBg.style.backgroundImage = `url('${heroImages[idx]}')`;
+                    heroBg.classList.remove('fade-out');
+                }, 1500);
+            }, 6000);
+        }
+
+        // Header shrink on scroll
+        window.addEventListener('scroll', () => {
+            document.querySelector('header').classList.toggle('shrink', window.scrollY > 50);
+        });
+
+        const packageData = {
+            semi: { title: 'Semi-Buffet', img: 'Semi-Buffet.jpg', desc: 'แพ็กเกจเริ่มต้นเหมาะสำหรับมือใหม่ ได้ทั้งบรรยากาศชิลๆ และจำนวนปลาที่พอดี', features: [ { icon: '🎣', text: 'ตกได้ไม่จำกัดจำนวนครั้ง' }, { icon: '👶', text: 'เหมาะสำหรับมือใหม่' }, { icon: '⭐', text: 'ราคาเข้าถึงง่าย' } ], link: 'https://line.me/R/ti/p/@DrMyland' },
+            full: { title: 'Full Buffet', img: 'Full Buffet.jpg', desc: 'สำหรับสายล่า สายหนัก ตกได้เต็มที่ ไม่จำกัดเวลา ชอบขนปลาเยอะๆ ต้องแพ็กนี้', features: [ { icon: '🔥', text: 'ตกไม่อั้นไม่จำกัดเวลา' }, { icon: '🏆', text: 'ลุ้นจับปลาใหญ่' }, { icon: '💪', text: 'เหมาะสำหรับนักตกขั้นสูง' } ], link: 'https://line.me/R/ti/p/@DrMyland' },
+            match: { title: 'จัดแมตช์แข่งขัน', img: 'FISH TOURNAMENT.jpg', desc: 'พร้อมบริการจัดการแข่งขันครบรูปแบบ พร้อมกรรมการและของรางวัล', features: [ { icon: '🥇', text: 'ระบบให้คะแนนแข่งขัน' }, { icon: '📊', text: 'บันทึกสถิติการจับปลา' }, { icon: '🎁', text: 'ของรางวัลครบชุด' } ], link: 'https://m.me/Dr.MyLand' }
+        };
+
+        function openPopupPremium(type) {
+            const data = packageData[type];
+            document.getElementById('popupTitle').textContent = data.title;
+            document.getElementById('popupDesc').textContent = data.desc;
+            document.getElementById('popupImg').src = data.img;
+            document.getElementById('popupBookBtn').href = data.link;
+            const featureList = document.getElementById('popupFeatureList');
+            featureList.innerHTML = '';
+            data.features.forEach(f => { featureList.innerHTML += `<div><span>${f.icon}</span> ${f.text}</div>`; });
+            document.getElementById('popupOverlay').style.display = 'block';
+            document.getElementById('popupPremium').classList.add('show');
+            document.getElementById('popupPremium').setAttribute('aria-hidden','false');
+            const book = document.getElementById('popupBookBtn');
+            if (book) { book.focus(); }
+        }
+
+        function closePopupPremium() {
+            document.getElementById('popupPremium').classList.remove('show');
+            document.getElementById('popupOverlay').style.display = 'none';
+            document.getElementById('popupPremium').setAttribute('aria-hidden','true');
+        }
+
+        function sharePackage() {
+            const title = document.getElementById('popupTitle').textContent;
+            if (navigator.share) {
+                navigator.share({ title, text: 'ดูรายละเอียดแพ็กเกจนี้:', url: window.location.href });
+            } else {
+                alert('คุณสามารถคัดลอกลิงก์หน้าเว็บนี้เพื่อแชร์ได้');
+            }
+        }
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script> AOS.init({ duration: 800, once: true }); </script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        function updateTime(){
+          const now = new Date();
+          const formatted = now.toLocaleString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const el = document.getElementById("fc-updated");
+          if (el) el.textContent = formatted + " น.";
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+      });
+    </script>
+    <script>
+      function shareCondition(){
+        const weather = (document.getElementById('weatherText')?.textContent||'--').trim();
+        const temp = (document.getElementById('tempNow')?.textContent||'--').trim();
+        const wind = (document.getElementById('windNow')?.textContent||'--').trim();
+        const water = (document.getElementById('waterCondition')?.textContent||'--').trim();
+        const clarity = (document.getElementById('waterClarity')?.textContent||'--').trim();
+        const bestTime = (document.getElementById('bestTime')?.textContent||'--').trim();
+        const txt = `สภาพอากาศ: ${weather}\nอุณหภูมิ: ${temp}°C\nลม: ${wind} กม./ชม.\nน้ำ: ${water}\nขุ่น: ${clarity}\nช่วงตกดีที่สุด: ${bestTime}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(()=>alert('คัดลอกข้อมูลเรียบร้อย!')).catch(()=>alert('ไม่สามารถคัดลอกได้'));
+        } else {
+          alert(txt);
+        }
+      }
+    </script>
+
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+
+    <style>
+        .live-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 5px solid #10b981;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 10000;
+            max-width: 350px;
+        }
+        .live-toast.show { transform: translateX(0); }
+        .toast-icon { font-size: 24px; color: #10b981; }
+        .toast-content h4 { margin: 0; font-size: 16px; color: #1a4d2e; }
+        .toast-content p { margin: 2px 0 0; font-size: 14px; color: #555; }
+        .toast-time { font-size: 12px; color: #999; margin-top: 4px; display: block; }
+    </style>
+
+    <div id="liveToast" class="live-toast">
+        <div class="toast-icon"><i class="fas fa-fish"></i></div>
+        <div class="toast-content">
+            <h4 id="toastTitle">มีปลาขึ้น!</h4>
+            <p id="toastDesc">รายละเอียด...</p>
+            <span id="toastTime" class="toast-time">เมื่อสักครู่</span>
+        </div>
+    </div>
+
+    <script>
+    // --- 1. ระบบพยากรณ์อากาศ (Weather API) ---
+    const lat = 14.5936, lon = 99.8879; // พิกัดสุพรรณบุรี
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,windspeed_10m`)
+        .then(r => r.json())
+        .then(d => {
+            const cw = d.current_weather;
+            const temp = Math.round(cw.temperature);
+            const wind = Math.round(cw.windspeed);
+            
+            // อัปเดตข้อความ
+            document.getElementById('tempNow').innerText = temp;
+            document.getElementById('windNow').innerText = wind;
+            document.getElementById('weatherText').innerText = getWeatherText(cw.weathercode);
+            
+            // อัปเดตหลอดพลัง
+            document.getElementById('bar-temp').style.width = Math.min((temp/45)*100, 100) + '%';
+            document.getElementById('bar-wind').style.width = Math.min((wind/30)*100, 100) + '%';
+
+            // อัปเดตไอคอนอากาศแบบไดนามิก
+            const iconEl = document.getElementById('icon-weather');
+            iconEl.className = 'fas fc-icon';
+            if (cw.weathercode <= 1) {
+                iconEl.classList.add('fa-sun', 'anim-sun');
+                iconEl.style.color = '#f59e0b';
+            } else if (cw.weathercode <= 3) {
+                iconEl.classList.add('fa-cloud-sun', 'anim-cloud');
+                iconEl.style.color = '#64748b';
+            } else if (cw.weathercode >= 51) {
+                iconEl.classList.add('fa-cloud-showers-heavy', 'anim-wind');
+                iconEl.style.color = '#3b82f6';
+            } else {
+                iconEl.classList.add('fa-cloud', 'anim-cloud');
+                iconEl.style.color = '#9ca3af';
+            }
+
+            // คำนวณคะแนนโอกาสกัด (Logic สมมติ)
+            let score = 70;
+            if(temp > 25 && temp < 32) score += 10;
+            if(wind < 10) score += 10;
+            if(cw.weathercode < 3) score += 5; 
+            
+            updateGauge(Math.min(score, 99));
+        });
+
+    function getWeatherText(code) {
+        const map = {0:'ฟ้าโปร่ง', 1:'มีเมฆบางส่วน', 2:'เมฆครึ้ม', 3:'ฝนปรอยๆ', 45:'หมอก', 61:'ฝนตก', 80:'ฝนฟ้าคะนอง'};
+        return map[code] || 'มีเมฆ';
+    }
+
+    function updateGauge(score) {
+        document.getElementById('fc-score').innerText = score + '%';
+        let color = '#ef4444'; // แดง
+        let text = 'ยาก (ปลาอาจระแวง)';
+        
+        if(score > 60) { color = '#eab308'; text = 'ปานกลาง (พอได้ตัว)'; }
+        if(score > 80) { color = '#10b981'; text = 'ดีมาก (เหมาะแก่การตก)'; }
+
+        document.getElementById('scoreCircle').style.background = `conic-gradient(${color} ${score}%, rgba(255,255,255,0.1) 0% 100%)`;
+        document.getElementById('fc-summary').innerText = text;
+        document.getElementById('fc-summary').style.color = color;
+    }
+
+    document.getElementById('fc-updated').innerText = new Date().toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) + ' น.';
+
+    // --- 2. แก้ไขชื่อรูปปลาให้เป็น .webp ตามภาพที่ส่งมา (Fish Stock) ---
+    const fishImages = {
+        'ปลานิล': 'ปลานิล (Nile Tilapia).webp',
+        'ปลาสวาย': 'ปลาสวาย (Iridescent Shark).webp',
+        'ปลายี่สก': 'ปลายี่สก (Common Barb).webp',
+        'ปลาจาระเม็ด': 'ปลาจาระเม็ด (Silver Dollar).webp',
+        'ปลาดุก': 'ปลาดุก (Walking Catfish).webp',
+        'ปลาช่อน': 'ปลาช่อน (Snakehead).webp',
+        'ปลาหมอ': 'ปลาหมอ (Climbing Perch).webp',
+        'ปลากด': 'ปลากด(PlaKot).webp',
+        'ปลาชะโด': 'ปลาชะโด (Giant Snakehead).webp',
+        // รายการด้านล่างไม่ปรากฏในภาพ screenshot แต่แก้เป็น .webp ไว้ก่อนเพื่อความชัวร์
+        'ปลาบึก': 'MekongGiantCatfish.webp',
+        'ปลากะพง': 'Snapper.webp',
+        'ปลาทับทิม': 'RedTilapia.webp'
+    };
+
+    fetch('http://localhost:3000/api/fish')
+        .then(res => res.json())
+        .then(data => {
+            const area = document.getElementById('liveStockArea');
+            if(area) {
+                area.innerHTML = '';
+                data.forEach(fish => {
+                    let qty = (fish.current_qty !== undefined) ? fish.current_qty : (fish.current_stock || 0);
+                    let weight = (fish.current_weight !== undefined) ? fish.current_weight : 0;
+                    
+                    let imgFile = fishImages[fish.name.trim()] || 'Logo.gif'; 
+
+                    area.innerHTML += `
+                    <div class="card-box glass-panel" data-aos="fade-up" style="text-align:center; padding:20px;">
+                        <div style="height: 120px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                            <img src="${imgFile}" alt="${fish.name}" style="max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.2));" onerror="this.src='Logo.gif'">
+                        </div>
+                        <h3 style="color:var(--primary-green); font-size: 1.3rem; margin-bottom: 5px;">
+                            <i class="fas fa-fish"></i> ${fish.name}
+                        </h3>
+                        <p style="font-size: 1.2rem; font-weight:normal; color:#555;">
+                            คงเหลือ: <span style="font-weight:bold; color:var(--danger-red); font-size:1.4rem;">${qty}</span> ตัว
+                            <br><span style="font-size:0.8em; color:#888;">(≈ ${weight} กก.)</span>
+                        </p>
+                    </div>`;
+                });
+            }
+        });
+
+    // Socket.io integration
+    const socketApp = io('http://localhost:3000');
+    socketApp.on('new-catch', (data) => { showToast(data); });
+    function showToast(data) {
+        const toast = document.getElementById('liveToast');
+        if(toast) {
+            document.getElementById('toastTitle').innerText = `🎣 ${data.angler_name} เย่อได้แล้ว!`;
+            document.getElementById('toastDesc').innerText = `ตกได้ ${data.fish_name} ไซส์ ${data.weight} กก.`;
+            document.getElementById('toastTime').innerText = `เวลา ${data.time}`;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 5000);
+        }
+    }
+    </script>
+  </body>
+  </html>
